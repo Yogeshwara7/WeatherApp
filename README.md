@@ -127,3 +127,45 @@ You can also find exact versions in `backend/package.json` and `frontend/package
 ## Notes
 - MongoDB is required for full CRUD/export. Weather preview works regardless.
 - For Windows/PowerShell, prefer `cmd /c "npm ..."` to avoid execution policy blocks.
+
+## MongoDB Atlas (Cloud) Setup
+Follow these steps to create a free cluster and get your connection string:
+
+1) Create cluster
+- Go to `https://www.mongodb.com/cloud/atlas` and create/sign in
+- Create a project and a Free (M0) cluster (any region)
+
+2) Create database user
+- In Atlas, go to Database Access → Add New Database User
+- Choose Authentication Method: Password
+- Username/Password: pick something you can remember
+- Database User Privileges: Built-in Role → Atlas Admin (or Read/Write to your DB)
+- Save
+
+3) Allow your IP
+- Network Access → Add IP Address → Allow Access from Anywhere (0.0.0.0/0) or add your specific IP
+
+4) Get connection string
+- Database → Connect → Drivers → copy the connection string that looks like:
+  ```
+  mongodb+srv://USERNAME:PASSWORD@CLUSTER-ID.mongodb.net/DB_NAME?retryWrites=true&w=majority&appName=CLUSTER_NAME
+  ```
+- Replace USERNAME and PASSWORD with the user you created
+- Replace DB_NAME with your database name, e.g. `weatherapp`
+
+5) Put it in `backend/.env`
+```env
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-id>.mongodb.net/weatherapp?retryWrites=true&w=majority&appName=<cluster-name>
+```
+
+6) Start the backend
+```bash
+cd backend
+npm install
+npm run dev
+```
+If the connection fails, the server will log an error. Double‑check:
+- Username/password have no angle brackets
+- Your IP is allowed in Network Access
+- The cluster is in a ready state
+- You can reach the internet (no proxy block)
